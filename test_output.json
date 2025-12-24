@@ -1,0 +1,218 @@
+[
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.going.com/",
+        "newsletter_name": "",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: andrew@going.com"
+    },
+    "person": {
+      "full_name": "Andrew Hickey",
+      "role_original": "Senior Manager Public Relations",
+      "role_normalized": "",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": ""
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "andrew@going.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "andrew@going.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 99
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://hunter.io",
+          "snippet": "Found via Hunter Domain Search: Andrew Hickey (Senior Manager Public Relations) - andrew@going.com",
+          "locator": "hunter_domain_search"
+        }
+      ],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0
+      ],
+      "stop_reason": "step0_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.lonelyplanet.com/newsletter",
+        "newsletter_name": "",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: melissa.killian@lonelyplanet.com"
+    },
+    "person": {
+      "full_name": "Melissa Killian",
+      "role_original": "Vice President of Marketing",
+      "role_normalized": "",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "https://www.linkedin.com/in/melissa-killian-8789a424",
+        "x": "",
+        "substack": "",
+        "website": ""
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": true,
+        "dm_platform": "linkedin",
+        "dm_url": "https://www.linkedin.com/in/melissa-killian-8789a424"
+      },
+      "email": {
+        "email_found": "melissa.killian@lonelyplanet.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "melissa.killian@lonelyplanet.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 99
+        },
+        {
+          "email": "ethan.radtke@lonelyplanet.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 99
+        },
+        {
+          "email": "annie@lonelyplanet.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 99
+        },
+        {
+          "email": "neil.ishibashi@lonelyplanet.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 98
+        },
+        {
+          "email": "marcos.kashima@lonelyplanet.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 98
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://hunter.io",
+          "snippet": "Found via Hunter Domain Search: Melissa Killian (Vice President of Marketing) - melissa.killian@lonelyplanet.com",
+          "locator": "hunter_domain_search"
+        }
+      ],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0
+      ],
+      "stop_reason": "step0_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://dollarflightclub.com/",
+        "newsletter_name": "",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: kasandra@dollarflightclub.com"
+    },
+    "person": {
+      "full_name": "Kasandra Hadzima",
+      "role_original": "Director",
+      "role_normalized": "",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": ""
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "kasandra@dollarflightclub.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "kasandra@dollarflightclub.com",
+          "confidence": "high",
+          "pattern": "hunter_verified",
+          "verification_score": 98
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://hunter.io",
+          "snippet": "Found via Hunter Domain Search: Kasandra Hadzima (Director) - kasandra@dollarflightclub.com",
+          "locator": "hunter_domain_search"
+        }
+      ],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0
+      ],
+      "stop_reason": "step0_succeeded"
+    }
+  }
+]

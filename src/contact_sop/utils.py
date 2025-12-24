@@ -161,7 +161,8 @@ def extract_x_handle(url: str) -> Optional[str]:
 def build_search_query_for_newsletter(
     newsletter_name: str,
     company_name: str = "",
-    role_keywords: list[str] = None
+    role_keywords: list[str] = None,
+    domain: str = ""
 ) -> str:
     """
     Build an effective search query for finding newsletter contacts.
@@ -170,6 +171,7 @@ def build_search_query_for_newsletter(
         newsletter_name: Name of the newsletter
         company_name: Company name if known
         role_keywords: Optional role keywords to include
+        domain: Company domain (e.g., "going.com") as fallback for company context
         
     Returns:
         Search query string
@@ -181,6 +183,13 @@ def build_search_query_for_newsletter(
     
     if company_name and company_name != newsletter_name:
         parts.append(company_name)
+    
+    # If no name/company but we have a domain, use it as context
+    if not newsletter_name and not company_name and domain:
+        # Extract company name from domain (e.g., "going.com" -> "going")
+        company_from_domain = domain.split('.')[0]
+        # Also search for the full domain to catch exact matches
+        parts.append(f'("{company_from_domain}" OR "{domain}")')
     
     if role_keywords:
         role_part = " OR ".join(f'"{kw}"' for kw in role_keywords[:3])

@@ -232,26 +232,31 @@ def filter_decision_makers(
     contacts: List[HunterDomainContact],
     max_contacts: int = 5
 ) -> List[HunterDomainContact]:
-    """Filter contacts to find decision makers with allowed roles."""
+    """Filter contacts to find decision makers with allowed roles.
+    
+    Returns role-matched contacts first, then any verified personal emails if none matched.
+    """
     
     allowed_keywords = [
         "founder", "ceo", "chief executive", "general manager", "gm",
         "growth", "head of growth", "director of growth",
         "partnerships", "business development", "bizdev",
         "subscriptions", "audience", "revenue", "cfo", "coo", "cto",
-        "partner", "director", "head", "vp", "vice president"
+        "partner", "director", "head", "vp", "vice president",
+        "owner", "co-founder", "cofounder"
     ]
     
-    matching = []
+    role_matched = []
+    verified_personal = []  # Fallback: any verified personal email
     
     for contact in contacts:
         # Skip generic emails
         if not contact.is_personal:
             continue
-            
-        # Skip unverified
-        if not contact.is_verified:
-            continue
+        
+        # Track all verified personal emails as fallback
+        if contact.is_verified:
+            verified_personal.append(contact)
         
         position_lower = (contact.position or contact.position_raw or "").lower()
         seniority_lower = (contact.seniority or "").lower()
@@ -268,12 +273,21 @@ def filter_decision_makers(
         if seniority_lower == "executive" or department_lower == "executive":
             is_match = True
         
-        if is_match:
-            matching.append(contact)
-            if len(matching) >= max_contacts:
+        # Also match senior seniority
+        if seniority_lower == "senior":
+            is_match = True
+        
+        if is_match and contact.is_verified:
+            role_matched.append(contact)
+            if len(role_matched) >= max_contacts:
                 break
     
-    return matching
+    # Return role matches if we have them, otherwise return any verified personal
+    if role_matched:
+        return role_matched
+    
+    # No role matches, return verified personal emails (up to max_contacts)
+    return verified_personal[:max_contacts]
 
 
 # ===== API FUNCTIONS =====

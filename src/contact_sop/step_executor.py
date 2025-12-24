@@ -125,11 +125,15 @@ class LinkedInExecutor(BaseStepExecutor):
         
         target = state["target"]
         
-        # Build search query
+        # Get domain from state (set by Step 0)
+        domain = state.get("verified_domain", "")
+        
+        # Build search query with domain context
         query = build_search_query_for_newsletter(
             newsletter_name=target.newsletter_name,
             company_name=target.company_name,
-            role_keywords=["founder", "CEO", "head of growth", "partnerships"]
+            role_keywords=["founder", "CEO", "head of growth", "partnerships"],
+            domain=domain
         )
         
         logger.search(query, "LinkedIn")

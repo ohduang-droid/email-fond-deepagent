@@ -31,14 +31,27 @@ async def main():
         with open(args.batch, "r") as f:
             batch_data = json.load(f)
         
-        targets = [
-            TargetInput(
-                newsletter_url=t.get("newsletter_url", ""),
-                newsletter_name=t.get("newsletter_name", ""),
-                company_name=t.get("company_name", "")
+        targets = []
+        for t in batch_data:
+            # Support both formats:
+            # 1. Original: {"newsletter_url": "...", "newsletter_name": "...", "company_name": "..."}
+            # 2. New: {"target_url": "...", ...}
+            
+            newsletter_url = t.get("newsletter_url") or t.get("target_url") or t.get("candidate_url_main", "")
+            newsletter_name = t.get("newsletter_name", "")
+            company_name = t.get("company_name", "")
+            
+            # Skip if no URL
+            if not newsletter_url:
+                continue
+            
+            targets.append(
+                TargetInput(
+                    newsletter_url=newsletter_url,
+                    newsletter_name=newsletter_name,
+                    company_name=company_name
+                )
             )
-            for t in batch_data
-        ]
         
         results = await judge_targets_batch(targets)
         output = [r.to_dict() for r in results]

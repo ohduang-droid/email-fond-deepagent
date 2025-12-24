@@ -91,7 +91,7 @@ class ExecutionTrace(BaseModel):
     """Trace of execution steps."""
     steps_executed: list[int] = Field(default_factory=list)
     stop_reason: Literal[
-        "step1_succeeded", "step15_succeeded", "step2_succeeded", "step3_succeeded", 
+        "step0_succeeded", "step1_succeeded", "step15_succeeded", "step2_succeeded", "step3_succeeded", 
         "step4_succeeded", "step45_succeeded", "step5_succeeded", 
         "exhausted_all_steps", "hard_rule_blocked", "error"
     ] = Field(default="exhausted_all_steps")

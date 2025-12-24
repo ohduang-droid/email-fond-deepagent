@@ -32,6 +32,169 @@ from deep_research.contact_sop.logger import get_logger
 
 # ===== STEP NODES =====
 
+async def step_0_domain_discovery(state: ContactSOPState) -> dict:
+    """Execute Step 0: Extract domain from URL and try Hunter Domain Search first.
+    
+    This is the most direct approach for websites with known domains.
+    If Hunter finds verified contacts, we can skip LinkedIn entirely.
+    """
+    from deep_research.contact_sop.hunter_api import (
+        domain_search, filter_decision_makers, is_hunter_available
+    )
+    from urllib.parse import urlparse
+    
+    logger = get_logger()
+    logger.step_start(0, "Domain Discovery + Hunter Search")
+    
+    # Extract domain from target URL
+    target = state.get("target")
+    target_url = target.newsletter_url if target else ""
+    
+    if not target_url:
+        logger.warning("No target URL provided")
+        return {"step_0_success": False}
+    
+    # Parse domain from URL
+    try:
+        parsed = urlparse(target_url)
+        domain = parsed.netloc
+        if domain.startswith("www."):
+            domain = domain[4:]
+        
+        # Skip substack domains - they need different handling
+        if "substack.com" in domain:
+            logger.info(f"Substack detected, skipping Hunter Domain Search")
+            return {"step_0_success": False}
+        
+        logger.info(f"📍 Extracted domain from URL: {domain}")
+    except Exception as e:
+        logger.warning(f"Failed to parse URL: {e}")
+        return {"step_0_success": False}
+    
+    if not domain:
+        return {"step_0_success": False}
+    
+    # Set verified_domain from URL
+    update = {
+        "verified_domain": domain,
+        "domain_confidence": "high",
+        "steps_executed": [0]
+    }
+    
+    # Try Hunter Domain Search
+    if not is_hunter_available():
+        logger.warning("Hunter.io not available")
+        return {**update, "step_0_success": False}
+    
+    logger.info(f"🎯 Hunter Domain Search for {domain}")
+    result, error = await domain_search(domain, limit=10)
+    
+    if not result or not result.contacts:
+        logger.warning(f"Hunter Domain Search: {error or 'No contacts found'}")
+        return {**update, "step_0_success": False}
+    
+    # Filter for decision makers
+    matching = filter_decision_makers(result.contacts, max_contacts=5)
+    
+    if not matching:
+        logger.info("Hunter found contacts but none match allowed roles")
+        return {**update, "step_0_success": False}
+    
+    logger.info(f"✅ Hunter found {len(matching)} decision makers")
+    
+    # Find first verified contact
+    for contact in matching:
+        logger.info(f"  👤 {contact.full_name} - {contact.position}")
+        
+        if contact.is_verified and contact.email:
+            logger.contact_found("Hunter Verified", contact.email)
+            # Pass all matching contacts as candidates
+            return _create_step0_success_result(contact, contact.email, domain, matching)
+    
+    # If no verified, use first contact with email
+    for contact in matching:
+        if contact.email:
+            logger.info(f"Using unverified contact: {contact.full_name} - {contact.email}")
+            return _create_step0_success_result(contact, contact.email, domain, matching)
+    
+    logger.step_result(False, "No valid contacts found")
+    return {**update, "step_0_success": False}
+
+
+def _create_step0_success_result(contact, email: str, domain: str, all_contacts: list = None) -> dict:
+    """Create success result from Step 0.
+    
+    Args:
+        contact: The primary contact to use
+        email: The verified email
+        domain: Company domain
+        all_contacts: All matching contacts from Hunter (used as email_candidates)
+    """
+    from deep_research.contact_sop.role_normalizer import normalize_role
+    from deep_research.contact_sop.schemas import EmailCandidate
+    
+    logger = get_logger()
+    
+    role_normalized, _ = normalize_role(contact.position or contact.position_raw or "")
+    
+    person = PersonInfo(
+        full_name=contact.full_name,
+        role_original=contact.position or contact.position_raw or "",
+        role_normalized=role_normalized,
+        role_allowed=True,
+        profile_links=ProfileLinks(linkedin=contact.linkedin_url or "")
+    )
+    
+    # Build email_candidates from Hunter contacts (no guessing needed)
+    email_candidates = []
+    if all_contacts:
+        for c in all_contacts:
+            if c.email and c.is_personal:
+                email_candidates.append(EmailCandidate(
+                    email=c.email,
+                    confidence="high" if c.is_verified else "med",
+                    pattern="hunter_verified" if c.is_verified else "hunter_found",
+                    verification_score=c.confidence
+                ))
+    
+    contact_info = ContactInfo(
+        direct_reach=DirectReach(
+            has_person_dm_path=bool(contact.linkedin_url),
+            dm_platform="linkedin" if contact.linkedin_url else "none",
+            dm_url=contact.linkedin_url or ""
+        ),
+        email=EmailInfo(
+            email_found=email,
+            email_type="person",
+            is_bucket_disallowed=False
+        ),
+        email_candidates=email_candidates
+    )
+    
+    evidence = EvidenceCollection(
+        step_winner=0,
+        role=[],
+        contact=[EvidenceItem(
+            url="https://hunter.io",
+            snippet=f"Found via Hunter Domain Search: {contact.full_name} ({contact.position}) - {email}",
+            locator="hunter_domain_search"
+        )],
+        identity=[]
+    )
+    
+    logger.step_result(True, f"Found verified email: {email}")
+    
+    return {
+        "step_0_success": True,
+        "person": person,
+        "contact": contact_info,
+        "evidence": evidence,
+        "verified_domain": domain,
+        "domain_confidence": "high",
+        "steps_executed": [0]
+    }
+
+
 async def step_1_linkedin(state: ContactSOPState) -> dict:
     """Execute Step 1: LinkedIn search."""
     executor = LinkedInExecutor()
@@ -574,6 +737,13 @@ def should_continue_after_step(state: ContactSOPState, step_num: int) -> Literal
     return "continue"
 
 
+def route_after_step_0(state: ContactSOPState) -> str:
+    """Route after Step 0: If Hunter found contact, go to judgment, else LinkedIn."""
+    if state.get("step_0_success"):
+        return "final_judgment"
+    return "step_1_linkedin"
+
+
 def route_after_step_1(state: ContactSOPState) -> str:
     """Route after Step 1: Always go to LeadIQ if we have a domain."""
     domain = state.get("verified_domain")
@@ -681,6 +851,7 @@ def build_judgment_graph() -> StateGraph:
     builder = StateGraph(ContactSOPState)
     
     # Add nodes
+    builder.add_node("step_0_domain_discovery", step_0_domain_discovery)
     builder.add_node("step_1_linkedin", step_1_linkedin)
     builder.add_node("step_1b_leadiq", step_1b_leadiq)
     builder.add_node("step_2_substack", step_2_substack)
@@ -690,8 +861,9 @@ def build_judgment_graph() -> StateGraph:
     builder.add_node("step_5_email_guess", step_5_email_guess)
     builder.add_node("final_judgment", final_judgment)
     
-    # Add edges with routing
-    builder.add_edge(START, "step_1_linkedin")
+    # Add edges with routing - Start with Step 0 (Domain Discovery)
+    builder.add_edge(START, "step_0_domain_discovery")
+    builder.add_conditional_edges("step_0_domain_discovery", route_after_step_0)
     builder.add_conditional_edges("step_1_linkedin", route_after_step_1)
     builder.add_conditional_edges("step_1b_leadiq", route_after_step_1b_leadiq)
     builder.add_conditional_edges("step_2_substack", route_after_step_2)

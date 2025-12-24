@@ -45,6 +45,10 @@ class ContactSOPState(TypedDict):
     steps_executed: Annotated[list[int], operator.add]
     stop_reason: str
     
+    # Step success flags (for routing)
+    step_0_success: bool  # Hunter Domain Search succeeded
+    leadiq_success: bool  # LeadIQ/Hunter step succeeded
+    
     # Discovered information
     person: Optional[PersonInfo]
     contact: ContactInfo
@@ -90,6 +94,8 @@ def create_initial_state(target: TargetInput) -> ContactSOPState:
         current_step=1,
         steps_executed=[],
         stop_reason="",
+        step_0_success=False,
+        leadiq_success=False,
         person=None,
         contact=ContactInfo(
             direct_reach=DirectReach(),
