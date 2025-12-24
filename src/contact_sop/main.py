@@ -1,0 +1,73 @@
+"""
+Contact SOP Main Entry Point
+
+Command-line interface for running Contact SOP judgments.
+"""
+
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from deep_research.contact_sop.schemas import TargetInput, ContactSOPOutput
+from deep_research.contact_sop.judgment_controller import judge_target, judge_targets_batch
+
+
+async def main():
+    """Main entry point."""
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="Contact SOP Judgment System")
+    parser.add_argument("--url", type=str, help="Newsletter URL to judge")
+    parser.add_argument("--name", type=str, default="", help="Newsletter name")
+    parser.add_argument("--company", type=str, default="", help="Company name")
+    parser.add_argument("--batch", type=str, help="Path to JSON file with batch targets")
+    parser.add_argument("--output", type=str, help="Output file path (default: stdout)")
+    
+    args = parser.parse_args()
+    
+    if args.batch:
+        # Batch mode
+        with open(args.batch, "r") as f:
+            batch_data = json.load(f)
+        
+        targets = [
+            TargetInput(
+                newsletter_url=t.get("newsletter_url", ""),
+                newsletter_name=t.get("newsletter_name", ""),
+                company_name=t.get("company_name", "")
+            )
+            for t in batch_data
+        ]
+        
+        results = await judge_targets_batch(targets)
+        output = [r.to_dict() for r in results]
+        
+    elif args.url:
+        # Single target mode
+        target = TargetInput(
+            newsletter_url=args.url,
+            newsletter_name=args.name,
+            company_name=args.company
+        )
+        
+        result = await judge_target(target)
+        output = result.to_dict()
+        
+    else:
+        parser.print_help()
+        sys.exit(1)
+    
+    # Output result
+    output_json = json.dumps(output, indent=2, ensure_ascii=False)
+    
+    if args.output:
+        with open(args.output, "w") as f:
+            f.write(output_json)
+        print(f"Results written to {args.output}")
+    else:
+        print(output_json)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
