@@ -163,6 +163,9 @@ async def search_contacts_by_domain(
     }
     
     try:
+        from deep_research.contact_sop.cost_tracker import track_leadiq_call
+        track_leadiq_call()  # Track the API call
+        
         async with httpx.AsyncClient(timeout=LEADIQ_TIMEOUT) as client:
             response = await client.post(
                 LEADIQ_API_URL,

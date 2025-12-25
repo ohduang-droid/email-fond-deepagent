@@ -79,7 +79,7 @@ class EvidenceItem(BaseModel):
 
 class EvidenceCollection(BaseModel):
     """Collection of all evidence gathered."""
-    step_winner: int = Field(default=0, description="Which step provided winning evidence")
+    step_winner: float = Field(default=0, description="Which step provided winning evidence (can be float for sub-steps)")
     role: list[EvidenceItem] = Field(default_factory=list, description="Evidence for role")
     contact: list[EvidenceItem] = Field(default_factory=list, description="Evidence for contact")
     identity: list[EvidenceItem] = Field(default_factory=list, description="Evidence for identity")
@@ -89,7 +89,7 @@ class EvidenceCollection(BaseModel):
 
 class ExecutionTrace(BaseModel):
     """Trace of execution steps."""
-    steps_executed: list[int] = Field(default_factory=list)
+    steps_executed: list[float] = Field(default_factory=list)
     stop_reason: Literal[
         "step0_succeeded", "step1_succeeded", "step15_succeeded", "step2_succeeded", "step3_succeeded", 
         "step4_succeeded", "step45_succeeded", "step5_succeeded", 

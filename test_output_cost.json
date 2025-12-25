@@ -1,0 +1,754 @@
+[
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.jamesbulltard.com",
+        "newsletter_name": "James Bulltard",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "unknown",
+      "s5_score": 0,
+      "decision_reason": "Error: cannot import name 'generate_email_candidates' from 'deep_research.contact_sop.utils' (/Users/markbai/Documents/Deep_Research/src/contact_sop/utils.py)"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [],
+      "stop_reason": "error"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://newsletter.doomberg.com",
+        "newsletter_name": "Doomberg",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "fail",
+      "s5_score": 0,
+      "decision_reason": "No reachable contact found"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "stop_reason": "exhausted_all_steps"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://newsletter.pragmaticengineer.com",
+        "newsletter_name": "Gergely Orosz",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: ppp@pragmaticengineer.com"
+    },
+    "person": {
+      "full_name": "Gergely Orosz",
+      "role_original": "Writing The Pragmatic Engineer, the #1 technology newsletter on Substack.",
+      "role_normalized": "founder_ceo",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "https://nl.linkedin.com/in/gergelyorosz",
+        "x": "https://x.com/GergelyOrosz",
+        "substack": "",
+        "website": ""
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": true,
+        "dm_platform": "x",
+        "dm_url": "https://x.com/GergelyOrosz"
+      },
+      "email": {
+        "email_found": "ppp@pragmaticengineer.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "gergely.orosz@newsletter.pragmaticengineer.com",
+          "confidence": "high",
+          "pattern": "first.last",
+          "verification_score": 0
+        },
+        {
+          "email": "gergelyorosz@newsletter.pragmaticengineer.com",
+          "confidence": "med",
+          "pattern": "firstlast",
+          "verification_score": 0
+        },
+        {
+          "email": "gorosz@newsletter.pragmaticengineer.com",
+          "confidence": "med",
+          "pattern": "flast",
+          "verification_score": 0
+        },
+        {
+          "email": "gergely@newsletter.pragmaticengineer.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 4.0,
+      "role": [
+        {
+          "url": "https://nl.linkedin.com/in/gergelyorosz",
+          "snippet": "Writing The Pragmatic Engineer, the #1 technology newsletter on Substack.",
+          "locator": "linkedin_profile"
+        }
+      ],
+      "contact": [
+        {
+          "url": "https://newsletter.pragmaticengineer.com/about",
+          "snippet": "Found email ppp@pragmaticengineer.com",
+          "locator": "website_email_search"
+        }
+      ],
+      "identity": [
+        {
+          "url": "https://x.com/GergelyOrosz",
+          "snippet": "JavaScript is not available. We’ve detected that JavaScript is disabled in this browser. Please enable JavaScript or switch to a supported browser to continue using x.com. You can see a list of supported browsers in our Help Center. Help Center Terms of Service Privacy Policy Cookie Policy Imprint A",
+          "locator": "x_profile"
+        }
+      ]
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "stop_reason": "step15_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.petition11.com",
+        "newsletter_name": "PETITION LLC",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: petition@petition11.com"
+    },
+    "person": {
+      "full_name": "Petition",
+      "role_original": "Unknown",
+      "role_normalized": "unknown",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": "https://www.petition11.com/about"
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "petition@petition11.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "petition@petition11.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 4.0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://www.petition11.com/about",
+          "snippet": "Found email petition@petition11.com on contact page",
+          "locator": "website_contact"
+        }
+      ],
+      "identity": [
+        {
+          "url": "search_context",
+          "snippet": "Parent Company: PETITION LLC, Domain: petition11.com",
+          "locator": "context_enrichment"
+        }
+      ]
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "stop_reason": "step15_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.lordfed.co.uk",
+        "newsletter_name": "Lord Fed",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "unknown",
+      "s5_score": 0,
+      "decision_reason": "Error: cannot import name 'generate_email_candidates' from 'deep_research.contact_sop.utils' (/Users/markbai/Documents/Deep_Research/src/contact_sop/utils.py)"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [],
+      "stop_reason": "error"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.eliantcapital.com",
+        "newsletter_name": "Eliant",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: fernanda@eliant.com"
+    },
+    "person": {
+      "full_name": "Fernanda",
+      "role_original": "Unknown",
+      "role_normalized": "unknown",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": "https://eliant.com/about/"
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "fernanda@eliant.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "fernanda@eliantcapital.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 4.0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://eliant.com/about/",
+          "snippet": "Found email fernanda@eliant.com on contact page",
+          "locator": "website_contact"
+        }
+      ],
+      "identity": [
+        {
+          "url": "search_context",
+          "snippet": "Parent Company: Eliant Capital, Domain: eliantcapital.com",
+          "locator": "context_enrichment"
+        }
+      ]
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "stop_reason": "step15_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.lennysnewsletter.com",
+        "newsletter_name": "Lenny",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "unknown",
+      "s5_score": 0,
+      "decision_reason": "Error: cannot import name 'generate_email_candidates' from 'deep_research.contact_sop.utils' (/Users/markbai/Documents/Deep_Research/src/contact_sop/utils.py)"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [],
+      "stop_reason": "error"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://capitalwars.substack.com",
+        "newsletter_name": "Michael Howell",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: mh@crossbordercapital.com"
+    },
+    "person": {
+      "full_name": "Michael Howell",
+      "role_original": "Owner and operator of Legendary Sound Studio",
+      "role_normalized": "founder_ceo",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": "https://www.michaelhowell.org/about"
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "mh@crossbordercapital.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "michael.howell@crossbordercapital.com",
+          "confidence": "high",
+          "pattern": "first.last",
+          "verification_score": 0
+        },
+        {
+          "email": "michaelhowell@crossbordercapital.com",
+          "confidence": "med",
+          "pattern": "firstlast",
+          "verification_score": 0
+        },
+        {
+          "email": "mhowell@crossbordercapital.com",
+          "confidence": "med",
+          "pattern": "flast",
+          "verification_score": 0
+        },
+        {
+          "email": "michael@crossbordercapital.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 45.0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://hunter.io",
+          "snippet": "Hunter.io found email mh@crossbordercapital.com with 95% confidence",
+          "locator": "hunter_api"
+        }
+      ],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0,
+        45.0
+      ],
+      "stop_reason": "step45_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.capitalflowsresearch.com",
+        "newsletter_name": "Capital Flows",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "unknown",
+      "s5_score": 0,
+      "decision_reason": "Error: cannot import name 'generate_email_candidates' from 'deep_research.contact_sop.utils' (/Users/markbai/Documents/Deep_Research/src/contact_sop/utils.py)"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0,
+      "role": [],
+      "contact": [],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [],
+      "stop_reason": "error"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.citriniresearch.com",
+        "newsletter_name": "Citrini",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "fail",
+      "s5_score": 0,
+      "decision_reason": "No reachable contact found"
+    },
+    "person": null,
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "",
+        "email_type": "unknown",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": []
+    },
+    "evidence": {
+      "step_winner": 0.5,
+      "role": [],
+      "contact": [],
+      "identity": [
+        {
+          "url": "search_context",
+          "snippet": "Parent Company: Citrinitas Capital Management LLC, Domain: citriniresearch.com",
+          "locator": "context_enrichment"
+        }
+      ]
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "stop_reason": "exhausted_all_steps"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://chamath.substack.com",
+        "newsletter_name": "Chamath Palihapitiya",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: chamath@socialcapital.com"
+    },
+    "person": {
+      "full_name": "Chamath Palihapitiya",
+      "role_original": "Founder",
+      "role_normalized": "founder_ceo",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "https://www.linkedin.com/in/chamath",
+        "x": "",
+        "substack": "",
+        "website": ""
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": true,
+        "dm_platform": "linkedin",
+        "dm_url": "https://www.linkedin.com/in/chamath"
+      },
+      "email": {
+        "email_found": "chamath@socialcapital.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "chamath.palihapitiya@socialcapital.com",
+          "confidence": "high",
+          "pattern": "first.last",
+          "verification_score": 0
+        },
+        {
+          "email": "chamathpalihapitiya@socialcapital.com",
+          "confidence": "med",
+          "pattern": "firstlast",
+          "verification_score": 0
+        },
+        {
+          "email": "cpalihapitiya@socialcapital.com",
+          "confidence": "med",
+          "pattern": "flast",
+          "verification_score": 0
+        },
+        {
+          "email": "chamath@socialcapital.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 15.0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://hunter.io",
+          "snippet": "Found via Hunter: Chamath Palihapitiya (Founder) - chamath@socialcapital.com",
+          "locator": "hunter_domain_search"
+        }
+      ],
+      "identity": []
+    },
+    "trace": {
+      "steps_executed": [
+        0.5,
+        1.0,
+        15.0
+      ],
+      "stop_reason": "step15_succeeded"
+    }
+  },
+  {
+    "target": {
+      "input": {
+        "newsletter_url": "https://www.tmtbreakout.com",
+        "newsletter_name": "TMT Breakout",
+        "company_name": ""
+      }
+    },
+    "result": {
+      "status": "pass",
+      "s5_score": 3,
+      "decision_reason": "Found person-level email: tmtbreakout@gmail.com"
+    },
+    "person": {
+      "full_name": "Tmtbreakout",
+      "role_original": "Unknown",
+      "role_normalized": "unknown",
+      "role_allowed": true,
+      "profile_links": {
+        "linkedin": "",
+        "x": "",
+        "substack": "",
+        "website": "https://www.tmtbreakout.com/about"
+      }
+    },
+    "contact": {
+      "direct_reach": {
+        "has_person_dm_path": false,
+        "dm_platform": "none",
+        "dm_url": ""
+      },
+      "email": {
+        "email_found": "tmtbreakout@gmail.com",
+        "email_type": "person",
+        "is_bucket_disallowed": false
+      },
+      "email_candidates": [
+        {
+          "email": "tmtbreakout@appliedcompute.com",
+          "confidence": "med",
+          "pattern": "first",
+          "verification_score": 0
+        }
+      ]
+    },
+    "evidence": {
+      "step_winner": 4.0,
+      "role": [],
+      "contact": [
+        {
+          "url": "https://www.tmtbreakout.com/about",
+          "snippet": "Found email tmtbreakout@gmail.com on contact page",
+          "locator": "website_contact"
+        }
+      ],
+      "identity": [
+        {
+          "url": "search_context",
+          "snippet": "Parent Company: Applied Compute, Domain: appliedcompute.com",
+          "locator": "context_enrichment"
+        }
+      ]
+    },
+    "trace": {
+      "steps_executed": [
+        0.0,
+        0.5,
+        1.0,
+        15.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "stop_reason": "step15_succeeded"
+    }
+  }
+]

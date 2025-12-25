@@ -1,158 +1,50 @@
 [
     {
-        "target_url": "https://www.going.com/",
-        "platform": [
-            {
-                "name": "facebook",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.facebook.com/official.going",
-                "followers": 289000,
-                "following": 0,
-                "posts": 0,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "instagram",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.instagram.com/going",
-                "followers": 533000,
-                "following": 220,
-                "posts": 2910,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "youtube",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.youtube.com/@going",
-                "followers": 46400,
-                "following": 0,
-                "posts": 204,
-                "verified": false,
-                "extra": {
-                    "subscribers": 46400,
-                    "videos": 204
-                }
-            }
-        ],
-        "total_followers": 868400,
-        "candidate_url_main": "https://www.going.com/",
-        "content_hub_url": null,
-        "pricing_url": "https://www.going.com/premium",
-        "has_subscription": true,
-        "subscription_type": "premium",
-        "price_per_person_per_year_usd": 49,
-        "price_confidence": "extracted",
-        "content_recency_est": "28 weeks ago",
-        "hard_pass": false,
-        "block_reason": "No subscription"
+        "target_url": "https://www.jamesbulltard.com",
+        "name": "James Bulltard"
     },
     {
-        "target_url": "https://www.lonelyplanet.com/newsletter",
-        "platform": [
-            {
-                "name": "facebook",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.facebook.com/lonelyplanet",
-                "followers": 2500000,
-                "following": 0,
-                "posts": 0,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "instagram",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.instagram.com/lonelyplanet",
-                "followers": 3300000,
-                "following": 766,
-                "posts": 5884,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "youtube",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.youtube.com/lonelyplanet",
-                "followers": 265000,
-                "following": 0,
-                "posts": 890,
-                "verified": false,
-                "extra": {
-                    "subscribers": 265000,
-                    "videos": 890
-                }
-            }
-        ],
-        "total_followers": 6065000,
-        "candidate_url_main": "https://www.lonelyplanet.com/newsletter",
-        "content_hub_url": null,
-        "pricing_url": "https://www.lonelyplanet.com/newsletter",
-        "has_subscription": false,
-        "subscription_type": "unknown",
-        "price_per_person_per_year_usd": null,
-        "price_confidence": "unknown",
-        "content_recency_est": "1 month ago",
-        "hard_pass": false,
-        "block_reason": "No subscription"
+        "target_url": "https://newsletter.doomberg.com",
+        "name": "Doomberg"
     },
     {
-        "target_url": "https://dollarflightclub.com/",
-        "platform": [
-            {
-                "name": "facebook",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.facebook.com/DollarFlightClub",
-                "followers": 30000,
-                "following": 0,
-                "posts": 0,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "instagram",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.instagram.com/dollarflightclub",
-                "followers": 137000,
-                "following": 689,
-                "posts": 3212,
-                "verified": false,
-                "extra": {}
-            },
-            {
-                "name": "youtube",
-                "result": "success",
-                "error": null,
-                "profile_url": "https://www.youtube.com/@DollarFlightClub",
-                "followers": 29000,
-                "following": 0,
-                "posts": 402,
-                "verified": false,
-                "extra": {
-                    "subscribers": 29000,
-                    "videos": 402
-                }
-            }
-        ],
-        "total_followers": 196000,
-        "candidate_url_main": "https://dollarflightclub.com/",
-        "content_hub_url": null,
-        "pricing_url": "https://dollarflightclub.com/premium-plans/",
-        "has_subscription": true,
-        "subscription_type": "premium",
-        "price_per_person_per_year_usd": 69,
-        "price_confidence": "extracted",
-        "content_recency_est": "1 year ago",
-        "hard_pass": false,
-        "block_reason": "No subscription"
+        "target_url": "https://newsletter.pragmaticengineer.com",
+        "name": "Gergely Orosz"
+    },
+    {
+        "target_url": "https://www.petition11.com",
+        "name": "PETITION LLC"
+    },
+    {
+        "target_url": "https://www.lordfed.co.uk",
+        "name": "Lord Fed"
+    },
+    {
+        "target_url": "https://www.eliantcapital.com",
+        "name": "Eliant"
+    },
+    {
+        "target_url": "https://www.lennysnewsletter.com",
+        "name": "Lenny"
+    },
+    {
+        "target_url": "https://capitalwars.substack.com",
+        "name": "Michael Howell"
+    },
+    {
+        "target_url": "https://www.capitalflowsresearch.com",
+        "name": "Capital Flows"
+    },
+    {
+        "target_url": "https://www.citriniresearch.com",
+        "name": "Citrini"
+    },
+    {
+        "target_url": "https://chamath.substack.com",
+        "name": "Chamath Palihapitiya"
+    },
+    {
+        "target_url": "https://www.tmtbreakout.com",
+        "name": "TMT Breakout"
     }
 ]

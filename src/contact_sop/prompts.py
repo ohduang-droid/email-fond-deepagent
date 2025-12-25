@@ -98,7 +98,7 @@ Page URL: {url}
     "matched_category": "founder_ceo|head_growth|head_partnerships|head_subscriptions|none",
     "evidence_snippet": "exact text from page showing role",
     "organization": "organization/company name",
-    "organization_domain": "official website domain like socialcapital.com (NOT linkedin.com, NOT substack.com)",
+    "organization_domain": "official website domain of the CURRENT organization (e.g. socialcapital.com). MUST match the organization in 'organization'. WARNING: Do NOT use domains from past experience or previous employers.",
     "is_current_role": true/false,
     "confidence": "high|medium|low"
 }}
@@ -224,6 +224,52 @@ Determine if the page content supports the claim.
     "relevant_snippet": "exact text from page supporting or contradicting claim",
     "confidence": "high|medium|low",
     "notes": "any relevant observations"
+}}
+</Output Format>
+"""
+
+
+# ===== COMPANY RESEARCH =====
+
+company_research_prompt = """You are a business researcher identifying the parent company or legal entity behind a newsletter.
+
+<Newsletter Info>
+Name: {newsletter_name}
+URL: {url}
+</Newsletter Info>
+
+<Search Context>
+{content}
+</Search Context>
+
+<Task>
+Identify the parent company, publisher, or legal entity that owns/operates this newsletter.
+
+CRITICAL: Distinguish between the Author (Person) and the Company (Entity).
+- If the newsletter is run by a person (e.g., "Michael Howell"), find their PRIMARY BUSINESS AFFILIATION or FIRM.
+- Do NOT return the author's name as the company name unless they are a pure solo creator with NO other company.
+- Example 1: "Capital Wars by Michael Howell" -> Parent Company: "CrossBorder Capital" (His firm)
+- Example 2: "The Diff by Byrne Hobart" -> Parent Company: "Byrne Hobart" (Independent)
+
+CRITICAL: EXCLUDE PLATFORMS
+- "Substack", "Beehiiv", "Ghost", "WordPress" are PLATFORMS, NOT parent companies.
+- If the only entity found is "Substack", return null/empty for parent_company.
+- Never return "Substack" as the parent company.
+
+Look for:
+- "Founder of [Company]"
+- "Managing Director at [Company]"
+- "Published by [Company]"
+- "A publication of [Company]"
+</Task>
+
+<Output Format>
+{{
+    "parent_company": "Name of the firm/company (e.g., CrossBorder Capital)",
+    "company_domain": "Official website domain of that company (NOT substack.com)",
+    "is_personal_brand": true/false,
+    "confidence": "high|medium|low",
+    "reasoning": "Brief explanation"
 }}
 </Output Format>
 """

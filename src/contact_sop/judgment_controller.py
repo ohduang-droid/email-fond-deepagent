@@ -20,8 +20,16 @@ from deep_research.contact_sop.schemas import (
     DirectReach, EmailInfo
 )
 from deep_research.contact_sop.step_executor import (
-    STEP_EXECUTORS, get_executor, LinkedInExecutor, SubstackExecutor,
-    XExecutor, WebsiteExecutor, EmailGuessExecutor
+    STEP_EXECUTORS, get_executor,
+    StepResult,
+    LinkedInExecutor,
+    SubstackExecutor,
+    XExecutor,
+    WebsiteExecutor,
+    HunterEmailDiscoveryExecutor,
+    EmailGuessExecutor,
+    LeadIQExecutor,
+    ContextEnrichmentExecutor
 )
 from deep_research.contact_sop.s5_scorer import (
     calculate_s5, determine_status, create_judgment, is_qualified_evidence_chain
@@ -31,6 +39,11 @@ from deep_research.contact_sop.logger import get_logger
 
 
 # ===== STEP NODES =====
+
+async def _run_executor(executor, state: ContactSOPState) -> dict:
+    """Helper to run an executor and process its result."""
+    result = await executor.execute(state)
+    return _process_step_result(state, result, executor.step_num)
 
 async def step_0_domain_discovery(state: ContactSOPState) -> dict:
     """Execute Step 0: Extract domain from URL and try Hunter Domain Search first.
@@ -42,6 +55,7 @@ async def step_0_domain_discovery(state: ContactSOPState) -> dict:
         domain_search, filter_decision_makers, is_hunter_available
     )
     from urllib.parse import urlparse
+    from deep_research.contact_sop.utils import check_domain_has_mx
     
     logger = get_logger()
     logger.step_start(0, "Domain Discovery + Hunter Search")
@@ -61,10 +75,21 @@ async def step_0_domain_discovery(state: ContactSOPState) -> dict:
         if domain.startswith("www."):
             domain = domain[4:]
         
+        # Check MX records immediately
+        mx_valid = check_domain_has_mx(domain)
+        if not mx_valid:
+            logger.warning(f"⚠️ Domain {domain} has no MX records. Will not use as verified domain.")
+            return {"step_0_success": False} # Do not set verified_domain
+            
         # Skip substack domains - they need different handling
         if "substack.com" in domain:
             logger.info(f"Substack detected, skipping Hunter Domain Search")
-            return {"step_0_success": False}
+            # Only return domain if MX valid (checked above)
+            return {
+                "step_0_success": False,
+                "verified_domain": domain,
+                "domain_confidence": "high"
+            }
         
         logger.info(f"📍 Extracted domain from URL: {domain}")
     except Exception as e:
@@ -80,6 +105,7 @@ async def step_0_domain_discovery(state: ContactSOPState) -> dict:
         "domain_confidence": "high",
         "steps_executed": [0]
     }
+
     
     # Try Hunter Domain Search
     if not is_hunter_available():
@@ -225,6 +251,7 @@ async def step_1b_leadiq(state: ContactSOPState) -> dict:
     )
     from deep_research.contact_sop.email_classifier import generate_email_candidates
     from deep_research.contact_sop.hunter_api import verify_email
+    from deep_research.contact_sop.utils import is_valid_corporate_domain, check_domain_has_mx
     
     logger = get_logger()
     logger.step_start(15, "Hunter Domain Search + LeadIQ")
@@ -234,6 +261,17 @@ async def step_1b_leadiq(state: ContactSOPState) -> dict:
     if not domain:
         logger.warning("No domain from LinkedIn, skipping contact search")
         return {"leadiq_success": False}
+    
+    # 🆕 优化2: 跳过平台域名 (substack.com, beehiiv.com 等)
+    if not is_valid_corporate_domain(domain):
+        logger.info(f"⏭️ Skipping Hunter/LeadIQ for platform domain: {domain}")
+        return {"leadiq_success": False, "steps_executed": [15]}
+
+    # 🆕 优化6: 检查 MX 记录
+    if not check_domain_has_mx(domain):
+        logger.warning(f"⚠️ Skipping Hunter/LeadIQ: Domain {domain} has no MX records")
+        return {"leadiq_success": False, "steps_executed": [15]}
+
     
     # ===== STEP 1: Try Hunter Domain Search first =====
     if is_hunter_available():
@@ -508,8 +546,16 @@ async def step_4_website(state: ContactSOPState) -> dict:
     
     # Track domain if found and not already set
     if result["domain_found"] and not state.get("verified_domain"):
-        update["verified_domain"] = result["domain_found"]
-        update["domain_confidence"] = "high"
+        from deep_research.contact_sop.utils import check_domain_has_mx
+        
+        domain = result["domain_found"]
+        # 🆕 优化6: 检查 MX 记录
+        if check_domain_has_mx(domain):
+            update["verified_domain"] = domain
+            update["domain_confidence"] = "high"
+            get_logger().info(f"✅ Website search found verified domain (MX valid): {domain}")
+        else:
+            get_logger().warning(f"⚠️ Website search found {domain} but has no MX records. Ignoring.")
     
     return update
 
@@ -520,6 +566,7 @@ async def step_4b_hunter(state: ContactSOPState) -> dict:
         find_and_verify_email, is_hunter_available, split_full_name
     )
     from deep_research.contact_sop.site_crawler import deep_search_for_emails
+    from deep_research.contact_sop.utils import check_domain_has_mx
     
     logger = get_logger()
     logger.step_start(45, "Hunter.io + Deep Search")
@@ -544,9 +591,12 @@ async def step_4b_hunter(state: ContactSOPState) -> dict:
     
     update = {"steps_executed": [45]}
     
-    # Try Hunter.io first
-    if is_hunter_available():
+    # 🆕 优化6: Try Hunter.io first (only if MX valid)
+    mx_valid = check_domain_has_mx(domain)
+    
+    if is_hunter_available() and mx_valid:
         logger.info(f"🎯 Hunter.io: Finding email for {person.full_name} @ {domain}")
+
         
         first_name, last_name = split_full_name(person.full_name)
         
@@ -558,31 +608,38 @@ async def step_4b_hunter(state: ContactSOPState) -> dict:
         )
         
         if email and confidence >= 50:
-            logger.contact_found("Hunter Email", f"{email} (confidence: {confidence})")
-            
-            update["contact"] = ContactInfo(
-                direct_reach=contact.direct_reach,
-                email=EmailInfo(
-                    email_found=email,
-                    email_type="person",
-                    is_bucket_disallowed=False
-                ),
-                email_candidates=contact.email_candidates
-            )
-            
-            update["evidence"] = EvidenceCollection(
-                step_winner=45,
-                role=[],
-                contact=[EvidenceItem(
-                    url=f"https://hunter.io",
-                    snippet=f"Hunter.io found email {email} with {confidence}% confidence",
-                    locator="hunter_api"
-                )],
-                identity=[]
-            )
-            
-            logger.step_result(True, f"Found verified email: {email}")
-            return update
+            # 🆕 优化5: 拒绝平台邮箱 (如 @substack.com, @beehiiv.com)
+            platform_domains = ["@substack.com", "@beehiiv.com", "@medium.com", "@ghost.io", 
+                               "@wordpress.com", "@mailchimp.com"]
+            if any(pd in email.lower() for pd in platform_domains):
+                logger.warning(f"⚠️ Rejecting platform email: {email}")
+            else:
+                logger.contact_found("Hunter Email", f"{email} (confidence: {confidence})")
+                
+                update["contact"] = ContactInfo(
+                    direct_reach=contact.direct_reach,
+                    email=EmailInfo(
+                        email_found=email,
+                        email_type="person",
+                        is_bucket_disallowed=False
+                    ),
+                    email_candidates=contact.email_candidates
+                )
+                
+                update["evidence"] = EvidenceCollection(
+                    step_winner=45,
+                    role=[],
+                    contact=[EvidenceItem(
+                        url=f"https://hunter.io",
+                        snippet=f"Hunter.io found email {email} with {confidence}% confidence",
+                        locator="hunter_api"
+                    )],
+                    identity=[]
+                )
+                
+                logger.step_result(True, f"Found verified email: {email}")
+                return update
+
         else:
             logger.warning(f"Hunter.io: {error or 'Low confidence'}")
     else:
@@ -738,10 +795,10 @@ def should_continue_after_step(state: ContactSOPState, step_num: int) -> Literal
 
 
 def route_after_step_0(state: ContactSOPState) -> str:
-    """Route after Step 0: If Hunter found contact, go to judgment, else LinkedIn."""
+    """Route after Step 0: If Hunter found contact, go to judgment, else Context Enrichment."""
     if state.get("step_0_success"):
         return "final_judgment"
-    return "step_1_linkedin"
+    return "step_0.5_context"
 
 
 def route_after_step_1(state: ContactSOPState) -> str:
@@ -851,8 +908,37 @@ def build_judgment_graph() -> StateGraph:
     builder = StateGraph(ContactSOPState)
     
     # Add nodes
-    builder.add_node("step_0_domain_discovery", step_0_domain_discovery)
-    builder.add_node("step_1_linkedin", step_1_linkedin)
+    builder.add_node("step_0", step_0_domain_discovery)
+    
+    # Define wrappers for class-based executors
+    async def run_step_05(state):
+        executor = ContextEnrichmentExecutor()
+        result = await executor.execute(state)
+        update = _process_step_result(state, result, executor.step_num)
+        
+        # 🆕 优化1: 如果 Context Enrichment 发现了企业域名，更新 verified_domain
+        if result["domain_found"]:
+            from deep_research.contact_sop.utils import is_valid_corporate_domain, check_domain_has_mx
+            
+            domain = result["domain_found"]
+            if is_valid_corporate_domain(domain):
+                # 🆕 优化6: 检查 MX 记录
+                if check_domain_has_mx(domain):
+                    update["verified_domain"] = domain
+                    update["domain_confidence"] = "high"
+                    get_logger().info(f"✅ Using verified corporate domain (MX valid): {domain}")
+                else:
+                    get_logger().warning(f"⚠️ Domain {domain} found but has no MX records. Ignoring.")
+        
+        return update
+
+        
+    async def run_step_1(state):
+        executor = LinkedInExecutor()
+        return await _run_executor(executor, state)
+    
+    builder.add_node("step_0.5_context", run_step_05)
+    builder.add_node("step_1_linkedin", run_step_1)
     builder.add_node("step_1b_leadiq", step_1b_leadiq)
     builder.add_node("step_2_substack", step_2_substack)
     builder.add_node("step_3_x", step_3_x)
@@ -862,9 +948,28 @@ def build_judgment_graph() -> StateGraph:
     builder.add_node("final_judgment", final_judgment)
     
     # Add edges with routing - Start with Step 0 (Domain Discovery)
-    builder.add_edge(START, "step_0_domain_discovery")
-    builder.add_conditional_edges("step_0_domain_discovery", route_after_step_0)
-    builder.add_conditional_edges("step_1_linkedin", route_after_step_1)
+    builder.add_edge(START, "step_0")
+    # Edges
+    builder.add_conditional_edges(
+        "step_0",
+        route_after_step_0,
+        {
+            "final_judgment": "final_judgment",
+            "step_0.5_context": "step_0.5_context"
+        }
+    )
+    
+    builder.add_edge("step_0.5_context", "step_1_linkedin")
+    
+    builder.add_conditional_edges(
+        "step_1_linkedin",
+        route_after_step_1,
+        {
+            "final_judgment": "final_judgment",
+            "step_1b_leadiq": "step_1b_leadiq",
+            "step_2_substack": "step_2_substack"
+        }
+    )
     builder.add_conditional_edges("step_1b_leadiq", route_after_step_1b_leadiq)
     builder.add_conditional_edges("step_2_substack", route_after_step_2)
     builder.add_conditional_edges("step_3_x", route_after_step_3)

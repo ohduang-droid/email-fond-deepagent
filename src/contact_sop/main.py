@@ -38,7 +38,7 @@ async def main():
             # 2. New: {"target_url": "...", ...}
             
             newsletter_url = t.get("newsletter_url") or t.get("target_url") or t.get("candidate_url_main", "")
-            newsletter_name = t.get("newsletter_name", "")
+            newsletter_name = t.get("newsletter_name") or t.get("name") or ""
             company_name = t.get("company_name", "")
             
             # Skip if no URL
@@ -80,6 +80,17 @@ async def main():
         print(f"Results written to {args.output}")
     else:
         print(output_json)
+    
+    # Print cost summary
+    from deep_research.contact_sop.cost_tracker import print_cost_summary, get_cost_dict
+    print_cost_summary()
+    
+    # Also append cost summary to output file if specified
+    if args.output:
+        cost_output_path = args.output.replace('.json', '_cost.json')
+        with open(cost_output_path, "w") as f:
+            f.write(json.dumps(get_cost_dict(), indent=2))
+        print(f"Cost summary written to {cost_output_path}")
 
 
 if __name__ == "__main__":

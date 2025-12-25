@@ -169,6 +169,9 @@ async def domain_search(
         params["type"] = email_type
     
     try:
+        from deep_research.contact_sop.cost_tracker import track_hunter_domain_search
+        track_hunter_domain_search()  # Track the API call
+        
         async with httpx.AsyncClient(timeout=HUNTER_TIMEOUT) as client:
             response = await client.get(
                 f"{HUNTER_API_BASE}/domain-search",
@@ -351,6 +354,9 @@ async def find_email(
     logger.info(f"Hunter.io Email Finder: {domain or company} - {full_name or f'{first_name} {last_name}'}")
     
     try:
+        from deep_research.contact_sop.cost_tracker import track_hunter_email_finder
+        track_hunter_email_finder()  # Track the API call
+        
         async with httpx.AsyncClient(timeout=HUNTER_TIMEOUT) as client:
             response = await client.get(
                 f"{HUNTER_API_BASE}/email-finder",
@@ -422,6 +428,9 @@ async def verify_email(email: str) -> Tuple[Optional[HunterVerificationResult], 
     }
     
     try:
+        from deep_research.contact_sop.cost_tracker import track_hunter_email_verifier
+        track_hunter_email_verifier()  # Track the API call
+        
         async with httpx.AsyncClient(timeout=HUNTER_TIMEOUT) as client:
             response = await client.get(
                 f"{HUNTER_API_BASE}/email-verifier",

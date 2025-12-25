@@ -1,0 +1,24 @@
+{
+  "llm": {
+    "model": "gpt-4o-mini",
+    "calls": 78,
+    "input_tokens": 107565,
+    "cached_input_tokens": 0,
+    "output_tokens": 8350,
+    "cost_usd": 0.021145
+  },
+  "tavily": {
+    "calls": 66,
+    "cost_usd": 0.528
+  },
+  "hunter": {
+    "domain_search_calls": 22,
+    "email_finder_calls": 5,
+    "email_verifier_calls": 27,
+    "total_calls": 54
+  },
+  "leadiq": {
+    "calls": 11
+  },
+  "total_cost_usd": 0.549145
+}

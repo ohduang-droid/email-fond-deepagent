@@ -52,6 +52,9 @@ def search_platform(
         full_query = query
     
     try:
+        from deep_research.contact_sop.cost_tracker import track_tavily_call
+        track_tavily_call()  # Track the API call
+        
         response = get_tavily_client().search(
             query=full_query,
             max_results=max_results,
@@ -184,12 +187,20 @@ def build_search_query_for_newsletter(
     if company_name and company_name != newsletter_name:
         parts.append(company_name)
     
-    # If no name/company but we have a domain, use it as context
-    if not newsletter_name and not company_name and domain:
-        # Extract company name from domain (e.g., "going.com" -> "going")
-        company_from_domain = domain.split('.')[0]
-        # Also search for the full domain to catch exact matches
-        parts.append(f'("{company_from_domain}" OR "{domain}")')
+    # ALWAYS use domain context if available, not just as fallback
+    # This helps disambiguate common names (e.g. "Michael Howell" + "capitalwars")
+    if domain:
+        # Extract company name from domain (e.g., "capitalwars.substack.com" -> "capitalwars")
+        domain_parts = domain.split('.')
+        # Handle subdomains like capitalwars.substack.com -> capitalwars
+        if len(domain_parts) >= 3 and domain_parts[-2] == "substack":
+            company_from_domain = domain_parts[-3]
+        else:
+            company_from_domain = domain_parts[0]
+            
+        # Avoid duplication if already in name
+        if company_from_domain.lower() not in (newsletter_name or "").lower():
+            parts.append(f'("{company_from_domain}" OR "{domain}")')
     
     if role_keywords:
         role_part = " OR ".join(f'"{kw}"' for kw in role_keywords[:3])
@@ -250,29 +261,78 @@ def extract_role_from_text(text: str) -> Optional[str]:
         r'\b(CEO|Founder|Co-founder|Cofounder)\b',
         r'\b(Head of \w+)\b',
         r'\b(Director of \w+)\b',
-        r'\b(VP of \w+|VP \w+)\b',
+        r'\b(VP of \w+)\b',
         r'\b(Chief \w+ Officer)\b',
-        r'\b(\w+ Lead)\b',
-        r'\b(General Manager|GM)\b',
+        r'\b(Manager)\b',
+        r'\b(Editor)\b',
+        r'\b(Writer)\b',
+        r'\b(Author)\b',
     ]
-    
+
     for pattern in role_patterns:
         match = re.search(pattern, text, re.IGNORECASE)
         if match:
-            return match.group(1)
-    
+            return match.group(1).title()
     return None
 
 
-def clean_text(text: str) -> str:
-    """Clean and normalize text."""
-    if not text:
-        return ""
+PLATFORM_DOMAINS_BLOCKLIST = {
+    "substack.com", "beehiiv.com", "medium.com", "ghost.io", "wordpress.com",
+    "blogspot.com", "wix.com", "squarespace.com", "weebly.com", "shopify.com",
+    "myshopify.com", "patreon.com", "gumroad.com", "convertkit.com",
+    "mailchimp.com", "tinyletter.com", "hubspot.com",
+    # Public email providers (should be caught elsewhere but safe to add)
+    "gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "protonmail.com"
+}
+
+
+def is_valid_corporate_domain(domain: str) -> bool:
+    """Check if domain is a valid corporate domain (not email provider/platform)."""
+    if not domain or "." not in domain:
+        return False
+        
+    domain = domain.lower().strip()
     
-    # Remove extra whitespace
-    text = re.sub(r'\s+', ' ', text)
+    # Check exact match
+    if domain in PLATFORM_DOMAINS_BLOCKLIST:
+        return False
+        
+    # Check subdomains of platforms (e.g. capitalwars.substack.com)
+    parts = domain.split(".")
+    if len(parts) >= 2:
+        root_domain = ".".join(parts[-2:])
+        if root_domain in PLATFORM_DOMAINS_BLOCKLIST:
+            return False
+            
+    return True
+
+
+def check_domain_has_mx(domain: str) -> bool:
+    """
+    Check if domain has MX records using system 'host' command.
+    Used to verify if a domain can actually receive email.
+    """
+    import subprocess
+    import shutil
     
-    # Remove common noise
-    text = text.strip()
-    
-    return text
+    # Check if 'host' command exists
+    if not shutil.which("host"):
+        # If no host command, fail safe (assume True to not block everything if tool missing)
+        return True
+        
+    try:
+        # Run host -t MX <domain>
+        # Timeout after 3 seconds
+        result = subprocess.run(
+            ["host", "-t", "MX", domain], 
+            capture_output=True, 
+            text=True, 
+            timeout=3
+        )
+        output = result.stdout.lower()
+        if "mail is handled by" in output:
+            return True
+        return False
+    except Exception:
+        return False
+
